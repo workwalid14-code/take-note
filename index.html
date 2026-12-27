@@ -414,7 +414,7 @@ form.addEventListener('submit',function(ev){
   var sendPhotos=sourceMode==='photo'?photos:[];
   var uploads=sendPhotos.map(function(p,i){
     return db.collection('take-note-requests').add({
-      preset:'__image__',status:'image',uid:user.uid,imageKey:key,index:i,name:p.name,data:p.dataUrl,
+      preset:'__image__',status:'image',uid:user.uid,email:user.email||'',imageKey:key,index:i,name:p.name,data:p.dataUrl,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
   });
@@ -422,7 +422,7 @@ form.addEventListener('submit',function(ev){
     return db.collection('take-note-requests').add({
       preset:preset,cover:cover,link:link,note:note,pages:pages,
       imageKey:sendPhotos.length?key:'',imageCount:sendPhotos.length,
-      name:name,uid:user.uid,status:'pending',
+      name:name,uid:user.uid,email:user.email||'',status:'pending',
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
   }).then(function(){
