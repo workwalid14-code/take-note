@@ -104,6 +104,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--navy);bo
 .badge{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;color:var(--muted);margin-left:6px}
 footer{padding:36px 0 42px;margin-top:26px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.92rem}
 @media(max-width:760px){.steps{grid-template-columns:1fr}.row{grid-template-columns:1fr}.submit{justify-self:stretch}.presets{grid-template-columns:repeat(2,1fr)}.top a.nav{display:none}.hero-box{padding:22px 18px}}
+.loading-dots{display:inline-block;margin-left:6px}
+.loading-dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red,#c0392b);margin-right:3px;animation:tnload 1s infinite ease-in-out}
+.loading-dots i:nth-child(2){animation-delay:.15s}.loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tnload{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 </style>
 </head>
 <body>
@@ -167,7 +171,7 @@ footer{padding:36px 0 42px;margin-top:26px;border-top:1px solid var(--line);text
 <div class="field"><label class="lab" for="link">ক্লাসের লিংক</label>
 <input id="link" type="url" inputmode="url" placeholder="https://… লিংকটা এখানে বসাও" disabled></div>
 </div>
-<p class="hint" style="margin-top:10px">ছবি অথবা ক্লাস লিংক — যেকোনো একটি দিলেই হবে।</p>
+<p class="hint" style="margin-top:10px">ছবি অথবা ক্লাস লিংক — যেকোনো একটি দিলেই হবে। ছবি শুধু PDF বানানোর সময় সাময়িকভাবে থাকবে, তৈরি হয়ে গেলেই মুছে যাবে।</p>
 </fieldset>
 
 <div class="field"><label class="lab" for="note">বিষয় / নির্দেশনা <span style="color:var(--muted);font-size:.85rem">(ঐচ্ছিক)</span></label>
@@ -270,16 +274,9 @@ function setSource(mode){
 $('src-photo').addEventListener('click',function(){setSource('photo')});
 $('src-link').addEventListener('click',function(){setSource('link')});
 setSource('photo');
-/* template preview lightbox (image click zooms, does not select) */
+/* template preview lightbox (ONLY the maximize button zooms; image/card click selects) */
 var lightbox=$('lightbox'),lightboxImg=$('lightbox-img');
 function closeLightbox(){lightbox.classList.remove('open');lightboxImg.removeAttribute('src');document.body.style.overflow=''}
-document.querySelectorAll('.preset img').forEach(function(img){
-  img.addEventListener('click',function(ev){
-    ev.preventDefault();ev.stopPropagation();
-    lightboxImg.src=img.src;lightboxImg.alt=img.alt;
-    lightbox.classList.add('open');document.body.style.overflow='hidden';
-  });
-});
 document.querySelectorAll('.maxbtn').forEach(function(btn){
   btn.addEventListener('click',function(ev){
     ev.preventDefault();ev.stopPropagation();
@@ -296,11 +293,12 @@ $('pages-mode').addEventListener('change',function(){
   $('pages-wrap').classList.toggle('hidden',this.value!=='n');
 });
 /* finished + pending lists (own only) */
+var finishedIds={},pendingDocs=[],tempThumbs={};
 function ts(d){return d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():0}
 function renderFinished(snap){
   var list=$('ready-list');list.innerHTML='';
   if(snap.empty){hide($('ready-loading'));hide(list);hide($('ready-error'));show($('ready-empty'));return}
-  var docs=[];snap.forEach(function(d){docs.push(d.data())});
+  var docs=[];finishedIds={};snap.forEach(function(d){var v=d.data();docs.push(v);var m=(v.url||'').match(/notes\/([^\/]+)\.pdf/);if(m)finishedIds[m[1]]=true});
   docs.sort(function(a,b){return ts(b)-ts(a)});
   docs.forEach(function(d){
     var li=document.createElement('li');li.className='item';
@@ -314,20 +312,37 @@ function renderFinished(snap){
     var a=document.createElement('a');a.className='dl';a.textContent='PDF ডাউনলোড';a.href=d.url||'#';a.target='_blank';a.rel='noopener';
     li.appendChild(left);li.appendChild(a);list.appendChild(li);
   });
-  hide($('ready-loading'));hide($('ready-empty'));hide($('ready-error'));show(list);
+  hide($('ready-loading'));hide($('ready-empty'));hide($('ready-error'));show(list);drawPending();
 }
 function renderPending(snap){
-  var wrap=$('pending-wrap'),list=$('pending-list');list.innerHTML='';
-  var docs=[];snap.forEach(function(d){var v=d.data();if(v.status==='pending')docs.push(v)});
+  pendingDocs=[];
+  snap.forEach(function(d){var v=d.data();if(v.status==='pending')pendingDocs.push({id:d.id,data:v})});
+  drawPending();
+}
+function drawPending(){
+  var wrap=$('pending-wrap'),list=$('pending-list');if(!wrap||!list)return;list.innerHTML='';
+  var docs=pendingDocs.filter(function(x){return !finishedIds[x.id]});
+  /* temporary thumbnails: drop any whose request is finished/gone */
+  Object.keys(tempThumbs).forEach(function(k){
+    if(!docs.some(function(x){return x.data.imageKey===k}))delete tempThumbs[k];
+  });
   if(!docs.length){hide(wrap);return}
-  docs.sort(function(a,b){return ts(b)-ts(a)});
-  docs.forEach(function(d){
+  docs.sort(function(a,b){return ts(b.data)-ts(a.data)});
+  docs.forEach(function(x){
+    var d=x.data;
     var li=document.createElement('li');li.className='item';
     var left=document.createElement('div'),b=document.createElement('b');
-    b.textContent=(PRESET_LABEL[d.preset]||'#Take-note')+' — তৈরি হচ্ছে…';
+    b.textContent=(PRESET_LABEL[d.preset]||'#Take-note')+' — তৈরি হচ্ছে';var dots=document.createElement('span');dots.className='loading-dots';dots.innerHTML='<i></i><i></i><i></i>';b.appendChild(dots);
     var small=document.createElement('small');
-    small.textContent=(d.imageCount?d.imageCount+'টি ছবি':'লিংক')+(d.cover?' · কভারসহ':'');
-    left.appendChild(b);left.appendChild(small);li.appendChild(left);list.appendChild(li);
+    small.textContent=(d.imageCount?d.imageCount+'টি ছবি (সাময়িক, PDF হলেই মুছে যাবে)':'লিংক')+(d.cover?' · কভারসহ':'');
+    left.appendChild(b);left.appendChild(small);
+    var thumbs=tempThumbs[d.imageKey];
+    if(thumbs&&thumbs.length){
+      var row=document.createElement('div');row.className='thumbs';
+      thumbs.forEach(function(src){var im=document.createElement('img');im.src=src;im.alt='সাময়িক ছবি';im.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:8px';row.appendChild(im)});
+      left.appendChild(row);
+    }
+    li.appendChild(left);list.appendChild(li);
   });
   show(wrap);
 }
@@ -411,7 +426,8 @@ form.addEventListener('submit',function(ev){
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
   }).then(function(){
-    photos=[];renderThumbs();$('link').value='';$('note').value='';
+    if(sendPhotos.length)tempThumbs[key]=sendPhotos.map(function(p){return p.dataUrl});
+    photos=[];renderThumbs();drawPending();$('link').value='';$('note').value='';
     submit.disabled=false;submit.textContent=old;
     setStatus('অনুরোধ পেয়েছি! PDF তৈরি হলে নিচের <a href="#ready">“আমার PDF”</a> তালিকায় আসবে — শুধু তোমার অ্যাকাউন্টেই দেখা যাবে। সাধারণত ১৫ মিনিটের মধ্যে, লাইনে বেশি থাকলে আরেকটু সময় লাগতে পারে।',true);
   }).catch(function(){
