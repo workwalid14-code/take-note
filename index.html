@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f8fc;--surface:#fff;--surface2:#f3f6fb;--ink:#0f2240;--muted:#516178;--line:#dde4ef;--navy:#173159;--navy2:#0b1b3a;--red:#d92d20;--green:#137a46;--gold:#b54708;--shadow:0 10px 28px rgba(15,34,64,.08);--shadow-lg:0 18px 44px rgba(15,34,64,.12);--r:20px}
-@media(prefers-color-scheme:dark){:root{--bg:#0e141b;--surface:#17212c;--surface2:#1f2b39;--ink:#eef3f8;--muted:#a8b7c6;--line:#2b3a4b;--navy:#8db9e2;--navy2:#dcecf9;--red:#ff7d82;--green:#5fd39a;--gold:#e6c95c;--shadow:0 12px 34px rgba(0,0,0,.4)}}
+:root{--bg:#f6f8fc;--surface:#fff;--surface2:#f3f6fb;--ink:#0f2240;--muted:#516178;--line:#dde4ef;--navy:#173159;--navy2:#0b1b3a;--red:#d92d20;--green:#137a46;--gold:#b54708;--shadow:0 10px 28px rgba(15,34,64,.08);--shadow-lg:0 18px 44px rgba(15,34,64,.12);--r:20px;--chip:rgba(23,49,89,.08);--chip-ink:#173159;--seg-hover:#a9bed9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e141b;--surface:#17212c;--surface2:#1f2b39;--ink:#eef3f8;--muted:#a8b7c6;--line:#2b3a4b;--navy:#8db9e2;--navy2:#dcecf9;--red:#ff7d82;--green:#5fd39a;--gold:#e6c95c;--shadow:0 12px 34px rgba(0,0,0,.4);--chip:rgba(141,185,226,.15);--chip-ink:#a9cdf0;--seg-hover:#46617f}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(900px 420px at 90% -80px,rgba(217,45,32,.07),transparent 60%),radial-gradient(800px 400px at 0% 0%,rgba(11,27,58,.06),transparent 60%),var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.65;font-size:16px;overflow-x:hidden}
 h1,h2,h3{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;line-height:1.25;margin:0}
@@ -54,7 +54,8 @@ section{padding:30px 0 4px}.sec-head{margin-bottom:16px}.sec-head h2{font-size:1
 .card-top{background:linear-gradient(135deg,#0b1b3a,#173159);color:#fff;padding:20px 22px}@media(prefers-color-scheme:dark){.card-top{background:#1f2b39;color:var(--ink)}}
 .card-top p{margin:5px 0 0;opacity:.88;font-size:.94rem}
 form{padding:20px;display:grid;gap:20px}form.locked{opacity:.55}
-fieldset{border:0;margin:0;padding:0}legend,label.lab{font-family:"Hind Siliguri",sans-serif;font-weight:700;margin-bottom:10px;display:block}
+fieldset{border:0;margin:0;padding:0}legend,label.lab{font-family:"Hind Siliguri",sans-serif;font-weight:700;margin-bottom:12px;display:block}
+legend{font-size:1.14rem;letter-spacing:-.01em}
 .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:1fr;gap:12px;align-items:stretch}
 .preset{position:relative;cursor:pointer;display:block;height:100%}
 .preset input{position:absolute;top:16px;right:16px;width:28px;height:28px;margin:0;appearance:none;-webkit-appearance:none;border:2px solid var(--muted);border-radius:50%;background:var(--surface);z-index:3;cursor:pointer;display:grid;place-items:center}
@@ -73,12 +74,21 @@ fieldset{border:0;margin:0;padding:0}legend,label.lab{font-family:"Hind Siliguri
 .preset input:focus-visible+.box{outline:3px solid var(--navy);outline-offset:2px}
 .tick{display:none;position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--muted);color:transparent;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;line-height:1;z-index:2;pointer-events:none}
 .preset input:checked~.tick{background:var(--red);border-color:var(--red);color:#fff}
-.seg{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;background:var(--surface2);border:1.5px solid var(--line);border-radius:13px;padding:6px;margin-bottom:14px}
-.seg button{min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:"Hind Siliguri",sans-serif;font-weight:700;font-size:1rem;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--navy2);color:#fff}
-@media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:#2f6db0}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.seg button{position:relative;display:flex;align-items:center;gap:11px;min-width:0;min-height:68px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--muted);font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;cursor:pointer;text-align:left;transition:border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+.seg button:hover{border-color:var(--seg-hover);color:var(--ink);transform:translateY(-1px)}
+.seg button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .seg button:disabled{cursor:default}
-.seg-wm{grid-template-columns:1fr 1fr 1fr}
+.seg-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--chip);color:var(--chip-ink);display:flex;align-items:center;justify-content:center;transition:background .18s ease,color .18s ease}
+.seg-ic svg{width:21px;height:21px}
+.seg-tx{display:flex;flex-direction:column;min-width:0;line-height:1.45}
+.seg-tx b{font-size:1.02rem;font-weight:700;white-space:normal;overflow-wrap:break-word}
+.seg-tx small{font-size:.79rem;font-weight:500;opacity:.78;white-space:normal;overflow-wrap:break-word}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#0b1b3a,#1d4070);border-color:#0b1b3a;color:#fff;box-shadow:0 10px 22px rgba(11,27,58,.28)}
+.seg button[aria-pressed="true"] .seg-ic{background:rgba(255,255,255,.16);color:#fff}
+.seg button[aria-pressed="true"]::after{content:'✓';position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:.78rem;font-weight:800;line-height:22px;text-align:center;box-shadow:0 3px 8px rgba(217,45,32,.45)}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#2f6db0,#1d4e79);border-color:#2f6db0;box-shadow:0 10px 22px rgba(0,0,0,.45)}}
+.seg-wm{grid-template-columns:repeat(3,1fr)}
 .filecard{display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--surface2);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px}
 .filecard .pdfbadge{flex:none;background:var(--red);color:#fff;font-family:"Hind Siliguri",sans-serif;font-weight:700;font-size:.8rem;border-radius:8px;padding:8px 9px;line-height:1}
 .filecard .fmeta{min-width:0;flex:1}.filecard .fmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -87,7 +97,25 @@ fieldset{border:0;margin:0;padding:0}legend,label.lab{font-family:"Hind Siliguri
 .wm-preview{display:flex;align-items:center;gap:12px;margin-top:12px}
 .wm-preview img{width:92px;height:92px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface2);padding:6px}
 .wm-preview button{width:34px;height:34px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:800;cursor:pointer;font-size:1rem}
-@media(max-width:760px){.seg{grid-template-columns:1fr 1fr}.seg-wm{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:980px){
+.seg button{padding:11px 10px;gap:8px}
+.seg-ic{width:34px;height:34px;border-radius:10px}
+.seg-ic svg{width:19px;height:19px}
+.seg-tx b{font-size:.97rem}
+.seg-tx small{font-size:.76rem}
+}
+@media(max-width:760px){
+.seg{grid-template-columns:1fr 1fr;gap:9px}
+.seg button{min-height:64px;padding:11px 10px;gap:8px;border-radius:15px}
+.seg-ic{width:34px;height:34px;border-radius:10px}
+.seg-tx b{font-size:.97rem}
+.seg-wm{grid-template-columns:repeat(3,1fr)}
+.seg-wm button{flex-direction:column;justify-content:center;text-align:center;gap:7px;padding:12px 6px}
+.seg-wm .seg-tx{align-items:center}
+.seg-wm .seg-tx small{display:none}
+.seg-wm .seg-tx b{white-space:normal;font-size:.92rem;line-height:1.3}
+}
+@media(max-width:380px){.seg-tx small{display:none}.seg button{min-height:58px}}
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:14px}
 .lightbox.open{display:flex}
 .lightbox img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:6px}
@@ -100,10 +128,14 @@ textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px var(--surface2)}
 .invalid{border-color:var(--red)!important}
 .hint{color:var(--muted);font-size:.9rem;margin:0}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--surface2);cursor:pointer}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:26px 20px;text-align:center;background:var(--surface2);cursor:pointer;transition:border-color .18s ease,background .18s ease}
 .drop:hover,.drop.over{border-color:var(--red)}
-.drop b{font-family:"Hind Siliguri",sans-serif;display:block}
+.drop:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.drop-ic{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:var(--chip);color:var(--chip-ink);display:flex;align-items:center;justify-content:center}
+.drop-ic svg{width:25px;height:25px}
+.drop b{font-family:"Hind Siliguri",sans-serif;display:block;font-size:1.05rem}
 .drop span{color:var(--muted);font-size:.92rem}
+.src-hint{margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:11px 14px}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .thumb{position:relative;width:92px}
 .thumb img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
@@ -125,7 +157,7 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 .loading-dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red,#c0392b);margin-right:3px;animation:tnload 1s infinite ease-in-out}
 .loading-dots i:nth-child(2){animation-delay:.15s}.loading-dots i:nth-child(3){animation-delay:.3s}
 @keyframes tnload{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){.loading-dots i{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.loading-dots i{animation:none}html{scroll-behavior:auto}.seg button,.drop{transition:none}.seg button:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -176,15 +208,15 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 
 <fieldset><legend>২. ছবি, ক্লাস লিংক, PDF নাকি প্রম্পট?</legend>
 <div class="seg" role="group" aria-label="ছবি, ক্লাস লিংক, PDF নাকি প্রম্পট">
-<button type="button" id="src-photo" aria-pressed="true">ছবি</button>
-<button type="button" id="src-link" aria-pressed="false">ক্লাস লিংক</button>
-<button type="button" id="src-pdf" aria-pressed="false">পিডিএফ</button>
-<button type="button" id="src-prompt" aria-pressed="false">প্রম্পট</button>
+<button type="button" id="src-photo" aria-pressed="true"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><span class="seg-tx"><b>ছবি</b><small>সর্বোচ্চ 10টি</small></span></button>
+<button type="button" id="src-link" aria-pressed="false"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h2a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-2"/><path d="M9 17H7A5 5 0 0 1 2 12a5 5 0 0 1 5-5h2"/><path d="M8 12h8"/></svg></span><span class="seg-tx"><b>ক্লাস লিংক</b><small>লিংক বসাও</small></span></button>
+<button type="button" id="src-pdf" aria-pressed="false"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></span><span class="seg-tx"><b>পিডিএফ</b><small>সর্বোচ্চ 10 MB</small></span></button>
+<button type="button" id="src-prompt" aria-pressed="false"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="seg-tx"><b>প্রম্পট</b><small>নিজে লিখো</small></span></button>
 </div>
 <div id="panel-photo">
 <div class="field"><span class="lab">ছবি আপলোড করো</span>
 <div class="drop" id="drop" role="button" tabindex="0" aria-label="ছবি বেছে নাও">
-<b>ছবি বেছে নাও / এখানে ছেড়ে দাও</b><span>MCQ, প্রশ্ন বা স্লাইডের ছবি — সর্বোচ্চ 10টি</span>
+<span class="drop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span><b>ছবি বেছে নাও / এখানে ছেড়ে দাও</b><span>MCQ, প্রশ্ন বা স্লাইডের ছবি — সর্বোচ্চ 10টি</span>
 <input id="photos" type="file" accept="image/*" multiple hidden disabled>
 </div><div class="thumbs" id="thumbs"></div>
 <p class="hint" id="photo-hint"></p></div>
@@ -196,7 +228,7 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 <div id="panel-pdf" class="hidden">
 <div class="field"><span class="lab">PDF আপলোড করো</span>
 <div class="drop" id="drop-pdf" role="button" tabindex="0" aria-label="PDF বেছে নাও">
-<b>PDF বেছে নাও / এখানে ছেড়ে দাও</b><span>প্রশ্ন, স্লাইড বা নোটের PDF — সর্বোচ্চ 10 MB</span>
+<span class="drop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span><b>PDF বেছে নাও / এখানে ছেড়ে দাও</b><span>প্রশ্ন, স্লাইড বা নোটের PDF — সর্বোচ্চ 10 MB</span>
 <input id="pdf-file" type="file" accept="application/pdf,.pdf" hidden disabled>
 </div><div id="pdf-card"></div>
 <p class="hint" id="pdf-hint"></p></div>
@@ -206,7 +238,7 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 <textarea id="prompt" rows="7" placeholder="নিজের মতো করে লিখো — যেমন: DU A ইউনিটের বিগত ৫ বছরের পদার্থবিজ্ঞান প্রশ্ন ব্যাংক বানাও, অধ্যায় অনুযায়ী সাজিয়ে উত্তরসহ" disabled></textarea>
 <p class="hint">প্রম্পট অনুযায়ী PDF তৈরি হবে, উপরে বেছে নেওয়া স্টাইলেই।</p></div>
 </div>
-<p class="hint" style="margin-top:10px">ছবি, ক্লাস লিংক, PDF অথবা প্রম্পট — যেকোনো একটি দিলেই হবে। ছবি ও PDF শুধু PDF বানানোর সময় সাময়িকভাবে থাকবে, তৈরি হয়ে গেলেই মুছে যাবে।</p>
+<p class="hint src-hint">ছবি, ক্লাস লিংক, PDF অথবা প্রম্পট — যেকোনো একটি দিলেই হবে। ছবি ও PDF শুধু PDF বানানোর সময় সাময়িকভাবে থাকবে, তৈরি হয়ে গেলেই মুছে যাবে।</p>
 </fieldset>
 
 <div class="field"><label class="lab" for="note">বিষয় / নির্দেশনা <span style="color:var(--muted);font-size:.85rem">(ঐচ্ছিক)</span></label>
@@ -223,9 +255,9 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 
 <fieldset><legend>ওয়াটারমার্ক <span style="color:var(--muted);font-size:.85rem">(ঐচ্ছিক)</span></legend>
 <div class="seg seg-wm" role="group" aria-label="ওয়াটারমার্কের ধরন">
-<button type="button" class="wm-btn" id="wm-none" aria-pressed="true">নেই</button>
-<button type="button" class="wm-btn" id="wm-text-btn" aria-pressed="false">নিজের নাম</button>
-<button type="button" class="wm-btn" id="wm-image-btn" aria-pressed="false">ছবি / লোগো</button>
+<button type="button" class="wm-btn" id="wm-none" aria-pressed="true"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><span class="seg-tx"><b>নেই</b><small>সাধারণ PDF</small></span></button>
+<button type="button" class="wm-btn" id="wm-text-btn" aria-pressed="false"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></span><span class="seg-tx"><b>নিজের নাম</b><small>নাম লিখো</small></span></button>
+<button type="button" class="wm-btn" id="wm-image-btn" aria-pressed="false"><span class="seg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><span class="seg-tx"><b>ছবি / লোগো</b><small>ছবি আপলোড</small></span></button>
 </div>
 <div id="panel-wm-text" class="hidden">
 <div class="field"><label class="lab" for="wm-text">ওয়াটারমার্কে যে নাম থাকবে</label>
@@ -234,7 +266,7 @@ footer{padding:36px 0 calc(42px + max(env(safe-area-inset-bottom,0px),var(--bott
 <div id="panel-wm-image" class="hidden">
 <div class="field"><span class="lab">ওয়াটারমার্কের ছবি আপলোড করো</span>
 <div class="drop" id="drop-wm" role="button" tabindex="0" aria-label="ওয়াটারমার্কের ছবি বেছে নাও">
-<b>ছবি বেছে নাও / এখানে ছেড়ে দাও</b><span>নিজের ছবি বা লোগো — হালকা করে প্রতিটা পেজে বসবে</span>
+<span class="drop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span><b>ছবি বেছে নাও / এখানে ছেড়ে দাও</b><span>নিজের ছবি বা লোগো — হালকা করে প্রতিটা পেজে বসবে</span>
 <input id="wm-file" type="file" accept="image/*" hidden disabled>
 </div><div id="wm-card"></div>
 <p class="hint" id="wm-hint"></p></div>
